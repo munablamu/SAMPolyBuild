@@ -1,5 +1,5 @@
 from torch.nn import functional as F
-import pytorch_lightning as pl
+import lightning as pl
 import torch
 from torch.optim.lr_scheduler import CosineAnnealingLR
 import os

@@ -48,6 +48,7 @@ class SegSAMAnchorPLer(BasePLer):
         self.save_hyperparameters()
         self.need_train_names = need_train_names
 
+        backbone['load_pl'] = False
         self.backbone = build_sam(**backbone)
 
         if neck is not None:

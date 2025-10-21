@@ -604,8 +604,8 @@ class CocoPLMetric(BaseMetric):#验证时用
         for data_sample in data_samples:#data_samples[i].pred_instances.polygons 为第i个图像中的所有建筑物的多边形
             # parse gt
             gt = dict()
-            gt['width'] = data_sample.ori_shape[1]
-            gt['height'] = data_sample.ori_shape[0]
+            gt['width'] = data_sample.img_shape[1]
+            gt['height'] = data_sample.img_shape[0]
             gt['img_id'] = data_sample.img_id
             if self._coco_api is None:
                 # TODO: Need to refactor to support LoadAnnotations
@@ -613,8 +613,21 @@ class CocoPLMetric(BaseMetric):#验证时用
                     'ground truth is required for evaluation when ' \
                     '`ann_file` is not provided'
                 gt['anns'] = []
+                from pycocotools import mask as mask_util
+                from mmdet.structures.mask import PolygonMasks
                 for x_data in data_sample.gt_instances:
-                    mask_ = encode_mask_results(x_data['masks'].masks)
+                    if isinstance(x_data['masks'], PolygonMasks):
+                        h, w = x_data['masks'].height, x_data['masks'].width
+                        rles = [
+                            mask_util.frPyObjects(p, h, w)
+                            for p in x_data['masks'].masks
+                        ]
+                        # frPyObjects returns a list of RLEs for each polygon
+                        # For gt, we assume one polygon per instance
+                        mask_ = [rle[0] for rle in rles]
+                    else:
+                        mask_ = encode_mask_results(x_data['masks'].masks)
+
                     assert len(mask_) == 1, \
                         'Only support one mask per instance for now'
                     gt['anns'].append(
@@ -645,7 +658,17 @@ class CocoPLMetric(BaseMetric):#验证时用
             result['labels']=labels
             result['scores']=scores
             # encode mask to RLE:
-            result['masks'] = encode_mask_results(masks)                    
+            # MODIFIED: resize masks to original shape before encoding
+            import torch.nn.functional as F
+            import torch
+            masks_tensor = torch.from_numpy(masks.astype(np.float32))
+            resized_masks = F.interpolate(
+                masks_tensor.unsqueeze(1),
+                size=data_sample.ori_shape,
+                mode='bilinear',
+                align_corners=False
+            ).squeeze(1).gt(0.5).numpy()
+            result['masks'] = encode_mask_results(resized_masks)
             # some detectors use different scores for bbox and mask
             # if 'mask_scores' in pred:
             #     result['mask_scores'] = pred['mask_scores']

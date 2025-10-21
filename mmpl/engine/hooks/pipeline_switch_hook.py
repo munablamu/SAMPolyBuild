@@ -1,4 +1,4 @@
-from mmcv.transforms import Compose
+from mmengine.dataset import Compose
 from mmpl.registry import HOOKS
 from lightning.pytorch.callbacks import Callback
 

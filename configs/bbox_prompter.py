@@ -9,11 +9,9 @@ selected_channels=range(1, 13, 2)
 debug=False
 if debug:
     use_distributed_sampler=False
-    gpus=[0]
     task_name = 'debug'
 else:
-    use_distributed_sampler=True
-    gpus=[0,1]
+    use_distributed_sampler=False
     task_name = 'spacenet_auto'
 
 max_epochs = 50
@@ -62,7 +60,6 @@ trainer_cfg = dict(
     strategy='ddp_find_unused_parameters_true',
     # precision='32',
     # precision='16-mixed',
-    devices=gpus,
     default_root_dir=log_root,
     max_epochs=max_epochs,
     logger=logger,
@@ -127,8 +124,27 @@ evaluator_ = dict(
         cls_thr=0.1
 )
 
+data_cfg = None
+work_dir = 'work_dir/coco_demo_auto'
 evaluator = dict(
     val_evaluator=evaluator_,
+    test_evaluator=dict(
+        type='CocoMetric',
+        result_type=['polygon', 'mask'],
+        score_thr=0.1,
+        gt_path=data_cfg.data_root + 'val/ann.json' if data_cfg else None,
+        result_pth=f'{work_dir}/result.json',
+        merge_sm=True,
+        metric_file=f'{work_dir}/metrics.csv'
+    ),
+    predict_evaluator=dict(
+        type='CocoMetric',
+        result_type=['polygon'],
+        score_thr=0.1,
+        gt_path=data_cfg.data_root + 'val/ann.json' if data_cfg else None,
+        result_pth=f'{work_dir}/result.json',
+        evaluate=True
+    ),
 )
 
 data_preprocessor = dict(

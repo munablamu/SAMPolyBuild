@@ -1,6 +1,6 @@
 _base_=['./bbox_prompter.py','./data_spacenet.py']
 debug=False
-pretrain_chkpt='work_dir/prompt_fullimg_spacenet/version_0/checkpoints/last.ckpt'
+pretrain_chkpt='segment_anything/sam_vit_b_01ec64.pth'
 if debug:
     task_name = 'debug'
     gpus=[0]

@@ -1,7 +1,7 @@
 # output dir
 work_dir
 *results/
-spacenet
+dataset/
 *.tar.gz
 
 # compilation and distribution

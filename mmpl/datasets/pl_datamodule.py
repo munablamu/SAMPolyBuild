@@ -73,5 +73,9 @@ class PLDataModule(pl.LightningDataModule):
         return DataLoader(self.test_dataset, collate_fn=collate_fn, **self.test_loader)
 
     def predict_dataloader(self):
+        if self.predict_loader is None:
+            self.predict_loader = self.test_loader
+        if self.predict_dataset is None:
+            self.predict_dataset = self.test_dataset
         collate_fn = get_collate_fn(self.predict_loader)
         return DataLoader(self.predict_dataset, collate_fn=collate_fn, **self.predict_loader)

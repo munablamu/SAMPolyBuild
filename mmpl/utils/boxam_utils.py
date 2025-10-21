@@ -10,7 +10,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torchvision
-from mmcv.transforms import Compose
+from mmengine.dataset import Compose
 from mmdet.evaluation import get_classes
 from mmdet.utils import ConfigType
 from mmengine.config import Config

@@ -234,6 +234,12 @@ class BasePLer(pl.LightningModule, BaseModel):
         self.predict_evaluator.compute()
         self.predict_evaluator.reset()
 
+    def load_from_pth(self, checkpoint_path):
+        checkpoint = torch.load(checkpoint_path, map_location=torch.device('cpu'))
+        if 'state_dict' in checkpoint:
+            checkpoint = checkpoint['state_dict']
+        self.load_state_dict(checkpoint, strict=False)
+
     def on_train_epoch_end(self) -> None:
         pass
         # self._log_eval_metrics('train')
